@@ -116,7 +116,7 @@ contract EverestOrBust {
     /// @param _creator Address entitled to withdraw if goal is met
     /// @param _usdc    USDC token address (Avalanche C-Chain native USDC)
     /// @param _usdt    USDT token address (Avalanche C-Chain)
-    /// @param _start   Campaign start timestamp (Dec 10 2026 = 1765324800)
+    /// @param _start   Campaign start timestamp, must not be in the past
     constructor(address _creator, address _usdc, address _usdt, uint256 _start) {
         if (_creator == address(0)) revert NotCreator();
         if (_usdc == address(0) || _usdt == address(0)) revert UnsupportedToken();
