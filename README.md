@@ -1,31 +1,62 @@
 # SummitFund
 
-A decentralized crowdfunding protocol built in Solidity — the smart contract infrastructure behind my personal Everest summit fundraise.
+Decentralized crowdfunding on Avalanche, built to fund an Everest summit attempt. Funds are held by a smart contract. They go to the creator only if the goal is met, and every contributor can take their money back if it is not.
 
-## The Real Use Case
+## The campaign: EverestOrBust
 
-I'm attempting to summit Mount Everest. It is a multi-year physical project, so campaign dates will be announced before launch. The goal is $69,000. No bank, no Kickstarter, no middleman — the funds are held on-chain, contributors get auto-refunds if the goal isn't met by the deadline.
+I'm attempting to summit Mount Everest. It is a multi-year physical project, so campaign dates will be announced before launch. The goal is $69,000, which at $6.90 per address means at least 10,000 people. No bank, no Kickstarter, no middleman.
 
-This protocol is what makes that possible. It started as a single crowdfund contract for the EverestOrBust campaign. It grew into a full protocol suite with a factory and milestone-based fund releases as standalone portfolio pieces, alongside EverestOrBust as the real, deployed campaign.
+<!-- Personal story goes here -->
 
-[Follow the climb →](https://twitter.com/gowdabhari)
+[Follow the climb](https://twitter.com/gowdabhari)
 
-## Protocol
+## Campaign rules
 
-**EverestOrBust.sol** — the actual campaign contract, on Avalanche C-Chain. USDC and USDT only. $6.9 cap per address. $69,000 goal, 10,000 contributors. 69-day campaign (start date set at deployment). Auto-refund if goal not met. Contributions close automatically once the goal is reached. No price oracle — stablecoins only.
+| Parameter | Value |
+|---|---|
+| Goal | $69,000 |
+| Cap per address | $6.90 in total, across both tokens |
+| Minimum contribution | $1.00 per transaction (a final top-up clamped by the cap or the goal can be smaller) |
+| Duration | 69 days from the start date |
+| Start date | Set at deployment, announced before launch |
+| Accepted tokens | USDC and USDT (6 decimals) |
+| Network | Avalanche C-Chain |
+| Price oracle | None |
+| Admin keys | None |
 
-**CrowdFund.sol** — general-purpose single campaign escrow. ETH or any ERC20 token. Auto-refund if the goal isn't met by the deadline. Chain-agnostic, standalone.
+## How it works
 
-**CrowdFundFactory.sol** — CREATE2 deployer. Predictable addresses, per-creator campaign tracking, ETH and ERC20 variants. Chain-agnostic.
+1. **Contribute.** Send USDC or USDT to `contribute()`. If your amount is more than your remaining cap or the remaining goal, it is clamped, so you are never charged more than you are allowed to give.
+2. **Goal reached.** Contributions close automatically. After the deadline, the creator calls `withdraw()` to collect the funds.
+3. **Goal missed.** After the deadline, each contributor calls `refund()` and gets back exactly what they put in.
 
-**MilestoneCrowdFund.sol** — milestone-based fund release with contributor voting. The creator requests each milestone; contributors vote to approve or reject. Rejected milestones trigger a pro-rata refund of the remaining pool. Standalone — not used by EverestOrBust, which is a simpler one-time all-or-nothing campaign.
+## Trust model
 
-## Stack
+- No admin key, no pause function and no upgrade path. The deployed code is final.
+- The creator can withdraw only after the deadline, and only if the goal was reached.
+- Refunds are pull-based. Each token is sent independently, so a frozen or blacklisted token cannot trap the other one. A failed transfer is recorded and can be claimed later with `claimStuck()`.
+- No price oracle. Only USDC and USDT are accepted.
 
-- Solidity ^0.8.20 + Foundry
-- Avalanche C-Chain (Fuji testnet → mainnet)
+## Status
 
-## Tests
+Pre-deployment. The contract has been through several internal review passes and is not yet deployed. The next step is a Fuji testnet deployment with a full contribute, refund and withdraw cycle. An independent third-party audit will be completed before any mainnet deployment.
+
+## Security
+
+Eight defects (D-01 to D-08) and six pre-audit findings (F-01 to F-06) have been logged, each with its fix or status. See [docs/EVERESTORBUST_AUDIT_LOG.md](docs/EVERESTORBUST_AUDIT_LOG.md). This is a self-review and does not replace an independent audit.
+
+## Contracts
+
+| Contract | Purpose |
+|---|---|
+| `EverestOrBust.sol` | The campaign contract described above. Independent of the contracts below. |
+| `CrowdFund.sol` | General-purpose all-or-nothing escrow for ETH or any ERC20 token. |
+| `CrowdFundFactory.sol` | CREATE2 deployer with predictable addresses and per-creator campaign tracking. |
+| `MilestoneCrowdFund.sol` | Milestone-based fund release with contributor voting. |
+
+The last three are standalone and are not used by the Everest campaign.
+
+## Build and test
 
 ```bash
 forge install
@@ -33,25 +64,13 @@ forge build
 forge test
 ```
 
-206 tests passing — unit, fuzz (1000 runs/property), and invariant (500,000 calls/invariant). Every custom error has an explicit revert test. Reentrancy guards verified by execution trace against malicious token and creator contracts.
-
-## Security Highlights
-
-Five real defects found and fixed during self-audit, including a denial-of-service where a single blacklisted USDC/USDT address could trap a contributor's entire refund. Full findings in [docs/AUDIT.md](docs/AUDIT.md). A professional third-party audit is planned before mainnet deployment.
+Unit and fuzz tests cover EverestOrBust, including boundary, fee-on-transfer, blacklist and reentrancy cases. Every custom error has an explicit revert test.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — design decisions and contract relationships
-- [Audit](docs/AUDIT.md) — self-audit checklist and findings
-- [Deployment Guide](docs/DEPLOYMENT.md) — step-by-step deployment instructions
-- [Security Policy](SECURITY.md) — vulnerability disclosure process
-- [Slither Findings](docs/SLITHER.md) — static analysis results and notes
-- [Coverage Report](docs/COVERAGE.md) — per-contract test coverage breakdown
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup, code standards, and PR process.
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for a full version history.
+- [Architecture](docs/ARCHITECTURE.md): design decisions and contract relationships
+- [EverestOrBust audit log](docs/EVERESTORBUST_AUDIT_LOG.md): defects and findings
+- [Security checklist](docs/AUDIT.md): general audit checklist for the repo
+- [Deployment](docs/DEPLOYMENT.md): deployment parameters and steps
+- [Coverage](docs/COVERAGE.md) and [Slither report](docs/SLITHER.md)
+- [Changelog](CHANGELOG.md)
