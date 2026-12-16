@@ -2,9 +2,18 @@
 
 Decentralized crowdfunding on Avalanche, built to fund an Everest summit attempt. Funds are held by a smart contract. They go to the creator only if the goal is met, and every contributor can take their money back if it is not.
 
-## The campaign: EverestOrBust
+## The climb
 
-I'm attempting to summit Mount Everest. It is a multi-year physical project, so campaign dates will be announced before launch. The goal is $69,000, which at $6.90 per address means at least 10,000 people. No bank, no Kickstarter, no middleman.
+I'm working toward Mount Everest one peak at a time. It is a multi-year physical project.
+
+| Peak | Height | Status |
+|---|---|---|
+| Mera Peak | 6,476 m | Summited, November 2026 |
+| Himlung Himal | 7,126 m | Planned, October 2027 |
+| Manaslu | 8,163 m | Autumn 2028 or 2029, subject to readiness |
+| Everest | 8,848.86 m | Future objective, no rushed deadline |
+
+Only the Everest expedition is crowdfunded. Mera Peak is complete, and Himlung Himal and Manaslu are self-funded and not part of this campaign. The goal is $69,000, which at $6.90 per address means at least 10,000 people. No bank, no Kickstarter, no middleman. Campaign dates will be announced here before launch.
 
 <!-- Personal story goes here -->
 
@@ -39,7 +48,7 @@ I'm attempting to summit Mount Everest. It is a multi-year physical project, so 
 
 ## Status
 
-Pre-deployment. The contract has been through several internal review passes and is not yet deployed. The next step is a Fuji testnet deployment with a full contribute, refund and withdraw cycle. An independent third-party audit will be completed before any mainnet deployment.
+Pre-deployment. The contract has been through several internal review passes and is not yet deployed. The next step is a Fuji testnet deployment with a full contribute, refund and withdraw cycle. An independent third-party audit will be completed before any mainnet deployment. Until the campaign opens there is no official contract address. The address will be published here and on [@gowdabhari](https://twitter.com/gowdabhari). Do not send funds to any other address.
 
 ## Security
 
