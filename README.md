@@ -15,11 +15,7 @@ I'm working toward Mount Everest one peak at a time. It is a multi-year physical
 
 Only the Everest expedition is crowdfunded. Mera Peak is complete, and Himlung Himal and Manaslu are self-funded and not part of this campaign. The goal is $69,000, which at $6.90 per address means at least 10,000 people. No bank, no Kickstarter, no middleman. Campaign dates will be announced here before launch.
 
-### Mera Peak, verified
-
-Summit photo and the Nepal Mountaineering Association certificate of ascent, with the passport number redacted. The certificate lists the height as 6,470 m and the summit sign reads 6,476 m.
-
-<img src="docs/evidence/mera-peak-summit.jpg" alt="Summit of Mera Peak, November 2026" width="320"> <img src="docs/evidence/mera-peak-nma-certificate.jpg" alt="NMA certificate of successful ascent, Mera Peak" width="480">
+Evidence for the Mera Peak ascent: [summit photo and NMA certificate](docs/evidence/README.md).
 
 <!-- Personal story goes here -->
 
