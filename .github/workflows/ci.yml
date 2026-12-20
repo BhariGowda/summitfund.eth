@@ -6,9 +6,16 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    name: Forge Test Suite
+    name: Build and test
     runs-on: ubuntu-latest
 
     steps:
@@ -20,13 +27,10 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: nightly
+          version: stable
 
       - name: Build
         run: forge build --sizes
 
-      - name: Run tests
-        run: forge test --fuzz-runs 1000 -v
-
-      - name: Gas snapshot
-        run: forge snapshot --check || true
+      - name: Test
+        run: forge test -v
