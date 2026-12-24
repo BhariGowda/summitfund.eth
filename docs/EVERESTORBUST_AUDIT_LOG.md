@@ -27,6 +27,18 @@ D-06 to D-08 were found in an independent pre-audit review after several interna
 | F-04 | Info | Tokens sent directly to the contract have no sender record and are not refundable | Documented in NatSpec as known behavior |
 | F-05 | Cosmetic | `claimStuck()` reused the `NothingToRefund` error | Fixed: dedicated `NothingToClaim` error |
 | F-06 | Info | `claimStuck()` is callable by anyone, but funds always go to `to` | Documented in NatSpec as intentional |
+| F-07 | Low | Malformed token return data (short, or not a 32-byte word) made `abi.decode` revert inside `_trySendToken`, so one misbehaving token could revert a refund or withdrawal and block the other token's payout | Fixed: `_transferSucceeded` treats anything other than empty data or a word equal to 1 as a failed transfer. 7 regression tests in `test/EverestOrBustReturnData.t.sol`, including a fuzz test over return modes |
+
+## External review dispositions (EVB series)
+
+A third-party style review of the contract raised four items. Each was checked against the source and a reproduction was written where the claim was testable.
+
+| ID | Claim | Disposition |
+|---|---|---|
+| EVB-01 | A refund reverts when a token returns malformed data | Confirmed with a failing test first, then fixed. Tracked as F-07 |
+| EVB-02 | A token could return true without transferring, or transfer and then return false | Trust assumption, not a confirmed vulnerability. No contract change. Contributions are protected by the balance-difference check. Payouts rely on the token being honest. Residual risk: USDC and USDT are issuer-controlled and could change behavior. No exploit was demonstrated. Real return behavior on Avalanche is checked under F-03 |
+| EVB-03 | Tokens sent directly to the contract are stranded after a failed campaign | Declined as deliberate design. Same as F-04: direct transfers have no sender record, are not credited, and go to the creator on success |
+| EVB-04 | Deployment could point at the wrong chain or the wrong token addresses | Planned as deployment script controls, not a constructor change: chain ID check, bytecode present at both token addresses, decimals equal to 6, and a match against the canonical addresses. Open until the script exists |
 
 ## Deliberate design decisions
 
@@ -38,3 +50,5 @@ D-06 to D-08 were found in an independent pre-audit review after several interna
 ## Test coverage
 
 `test/EverestOrBust.t.sol` covers unit, boundary, fee-on-transfer, blacklist resilience, reentrancy, constructor validation, goal-cap interaction, and minimum-contribution cases, including a fuzz test.
+
+`test/EverestOrBustReturnData.t.sol` covers token return-data modes (normal, empty, short, garbage word, false, reverting) on the refund path, including a fuzz test that refunds never revert and the other token is still paid.
