@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in the contracts, tests or docs is wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go through private reporting, see SECURITY.md. Please do not use this form for them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Say what you expected and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Commands, a failing Foundry test, or the file and line.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of git rev-parse --short HEAD

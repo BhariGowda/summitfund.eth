@@ -1,0 +1,10 @@
+name: Suggestion or question
+description: An idea, a question about the design, or a documentation request
+labels: ["question"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to discuss
+    validations:
+      required: true
