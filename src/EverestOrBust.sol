@@ -308,14 +308,24 @@ contract EverestOrBust {
         (bool ok, bytes memory ret) = token.call(
             abi.encodeWithSelector(IERC20.transferFrom.selector, from, to, amount)
         );
-        if (!ok || (ret.length != 0 && !abi.decode(ret, (bool)))) revert TokenTransferFailed();
+        if (!_transferSucceeded(ok, ret)) revert TokenTransferFailed();
     }
 
     function _sendToken(address token, address to, uint256 amount) internal {
         (bool ok, bytes memory ret) = token.call(
             abi.encodeWithSelector(IERC20.transfer.selector, to, amount)
         );
-        if (!ok || (ret.length != 0 && !abi.decode(ret, (bool)))) revert TokenTransferFailed();
+        if (!_transferSucceeded(ok, ret)) revert TokenTransferFailed();
+    }
+
+    /// @dev Decides whether a low-level token call succeeded. Accepts empty return data
+    ///      (USDT-style tokens) or a 32-byte word equal to 1. Any other return data,
+    ///      including short or malformed data, counts as a failure instead of reverting
+    ///      while decoding, so one misbehaving token cannot revert a two-token payout.
+    function _transferSucceeded(bool ok, bytes memory ret) internal pure returns (bool) {
+        if (!ok) return false;
+        if (ret.length == 0) return true;
+        return ret.length >= 32 && abi.decode(ret, (uint256)) == 1;
     }
 
     /// @dev Attempts a token transfer without reverting on failure. If the transfer
@@ -326,7 +336,7 @@ contract EverestOrBust {
         (bool ok, bytes memory ret) = token.call(
             abi.encodeWithSelector(IERC20.transfer.selector, to, amount)
         );
-        bool success = ok && (ret.length == 0 || abi.decode(ret, (bool)));
+        bool success = _transferSucceeded(ok, ret);
         if (!success) {
             stuckBalance[to][token] += amount;
             emit TransferStuck(to, token, amount);
