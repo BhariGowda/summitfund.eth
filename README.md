@@ -3,6 +3,7 @@
 ![Network](https://img.shields.io/badge/network-Avalanche-E84142)
 ![Solidity](https://img.shields.io/badge/solidity-0.8.20-363636)
 ![Status](https://img.shields.io/badge/status-pre--launch-orange)
+![CI](https://github.com/BhariGowda/summitfund.eth/actions/workflows/ci.yml/badge.svg)
 
 Decentralized crowdfunding on Avalanche, built to fund an Everest summit attempt. Funds are held by a smart contract. They go to the creator only if the goal is met, and every contributor can take their money back if it is not.
 
