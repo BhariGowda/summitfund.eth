@@ -52,3 +52,5 @@ A third-party style review of the contract raised four items. Each was checked a
 `test/EverestOrBust.t.sol` covers unit, boundary, fee-on-transfer, blacklist resilience, reentrancy, constructor validation, goal-cap interaction, and minimum-contribution cases, including a fuzz test.
 
 `test/EverestOrBustReturnData.t.sol` covers token return-data modes (normal, empty, short, garbage word, false, reverting) on the refund path, including a fuzz test that refunds never revert and the other token is still paid.
+
+`test/invariants/EverestOrBustInvariants.t.sol` runs stateful invariant tests (20 actors, 256 runs of 100 calls) over contributions, per-address caps, normalized versus per-token accounting, refunds, held balances matching tracked contributions, and the contributor count. The goal cannot be reached with 20 actors at the per-address cap, so these invariants cover the failed-campaign path only. The withdraw path is covered by the unit tests.
