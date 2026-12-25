@@ -23,3 +23,7 @@ avalanche = { key = "${SNOWTRACE_API_KEY}", chain = 43114, url = "https://api.sn
 fuji = { key = "${SNOWTRACE_API_KEY}", chain = 43113, url = "https://api-testnet.snowtrace.io/api" }
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md
+
+[invariant]
+runs = 256
+depth = 100
