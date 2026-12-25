@@ -40,6 +40,22 @@ A third-party style review of the contract raised four items. Each was checked a
 | EVB-03 | Tokens sent directly to the contract are stranded after a failed campaign | Declined as deliberate design. Same as F-04: direct transfers have no sender record, are not credited, and go to the creator on success |
 | EVB-04 | Deployment could point at the wrong chain or the wrong token addresses | Planned as deployment script controls, not a constructor change: chain ID check, bytecode present at both token addresses, decimals equal to 6, and a match against the canonical addresses. Open until the script exists |
 
+## Static analysis (Slither 0.11.5)
+
+Scope is `EverestOrBust.sol`. The other contracts in `src/` come from an earlier project and are not part of this campaign. Every finding was read against the code.
+
+| Detector | Where | Disposition |
+|---|---|---|
+| reentrancy-balance | `contribute`, balance read around the pull | Safe by design. The balance difference is compared only after the pull returns, and any mismatch reverts (D-07). `contribute` is `nonReentrant`, and `test_RevertWhen_ReentrantContribute` covers an attempt |
+| reentrancy-no-eth, reentrancy-benign | `contribute` | Accounting is written after the pull because the credited amount is only known once the balance difference is checked. The function is `nonReentrant`, and the other readers of this state are views or guarded functions. The two accepted tokens are plain ERC-20 tokens without transfer hooks, to be confirmed on the deployed implementations under F-03 |
+| reentrancy-no-eth, reentrancy-benign | `refund`, `withdraw`, `_trySendToken` | Owed amounts, totals and `withdrawn` are cleared before any token call. The only write after a call is the `stuckBalance` record of a failed transfer. All four state-changing functions are `nonReentrant` |
+| incorrect-equality | `_transferSucceeded` | False positive. It compares return data length and value, not a balance or an ether amount |
+| timestamp | constructor, `contribute`, `withdraw`, `refund`, views | Expected. Deadlines need block time. A validator can move it by seconds, which shifts a cutoff by seconds in a 69-day campaign |
+| low-level-calls | token helpers | Intentional, for return-data handling (F-07) |
+| naming-convention | `USDC`, `USDT` | Immutable token addresses in uppercase, kept as is |
+| cyclomatic-complexity | `contribute` (12) | Informational. Covered by unit, fuzz and invariant tests |
+| solc-version | pragma `^0.8.20` | Three compiler bugs are listed. The contract has no inline assembly, `foundry.toml` sets no custom optimizer sequence, and `.selector` is only taken from `IERC20.transfer` and `IERC20.transferFrom`. Pragma and compiler left unchanged, as tested |
+
 ## Deliberate design decisions
 
 - No pause function and no admin override. Donors do not have to trust an admin key.
@@ -53,4 +69,4 @@ A third-party style review of the contract raised four items. Each was checked a
 
 `test/EverestOrBustReturnData.t.sol` covers token return-data modes (normal, empty, short, garbage word, false, reverting) on the refund path, including a fuzz test that refunds never revert and the other token is still paid.
 
-`test/invariants/EverestOrBustInvariants.t.sol` runs stateful invariant tests (20 actors, 256 runs of 100 calls) over contributions, per-address caps, normalized versus per-token accounting, refunds, held balances matching tracked contributions, and the contributor count. The goal cannot be reached with 20 actors at the per-address cap, so these invariants cover the failed-campaign path only. The withdraw path is covered by the unit tests.
+`test/invariants/EverestOrBustInvariants.t.sol` runs stateful invariant tests (20 actors, 256 runs of 100 calls) over contributions, per-address caps, normalized versus per-token accounting, refunds, held balances matching tracked contributions, and the contributor count. The goal cannot be reached with 20 actors at the per-address cap, so these invariants cover the failed-campaign path only. The withdraw path is covered by the unit tests. Two deliberate breaks were checked against these invariants and both were caught: skipping the `totalRaisedNormalized` decrement on refund (D-01), and not clearing `contributedUSDC` on refund (double refund).
