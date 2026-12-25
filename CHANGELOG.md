@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1] - 2026-12-25
+### Security
+- Malformed token return data (short, or not a 32-byte word) is now treated as a failed transfer instead of reverting inside `_trySendToken`, so one misbehaving token can no longer block the other token's refund or withdrawal (F-07)
+- 7 regression tests in `test/EverestOrBustReturnData.t.sol`, including a fuzz test over return modes
+- 2 tests in `test/EverestOrBustDishonestToken.t.sol` pin the documented behavior for tokens that misreport transfer results (EVB-02)
+- Dispositions for the external review items (EVB-01 to EVB-04) added to `docs/EVERESTORBUST_AUDIT_LOG.md`
+
 ## [2.1.0] - 2026-11-24
 ### Security
 - Goal cap: `contribute()` now caps against the remaining goal as well as the per-address cap (D-06)
